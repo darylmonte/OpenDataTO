@@ -165,6 +165,9 @@ class Report(unittest.TestCase):
             self.assertIn(f'<section class="panel" id="{tab}"', page)
         self.assertIn('href="#datasets?division=Parks%20%26%20Recreation"', page)
         self.assertEqual(page.count("<h1"), 1)
+        facts = json.loads(page.split('<script type="application/json" id="rc-facts">')[1].split("</script>")[0])
+        self.assertTrue(facts[0]["text"].startswith("2 datasets checked on"))
+        self.assertEqual(facts[-1]["href"], "feed.xml")
 
 
 if __name__ == "__main__":

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import datetime as dt
 import html
+import json
 import math
 from collections import Counter, defaultdict
 from urllib.parse import quote
@@ -117,6 +118,79 @@ LOGO = ('<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="3
 FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230f2a55'/%3E"
            "%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23ffffff33' stroke-width='3.2'/%3E"
            "%3Cpath d='M16 7a9 9 0 1 1-8.6 6.3' fill='none' stroke='%234ade80' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E")
+
+
+# A raccoon that floats in the bottom corner. Click it for a short fact from the day's data.
+RACCOON_SVG = (
+    '<svg viewBox="0 0 100 118" aria-hidden="true" focusable="false">'
+    '<ellipse class="rc-shadow" cx="50" cy="112" rx="24" ry="4"/>'
+    '<g class="rc-float">'
+    # ringed tail, wagging from its base
+    '<g class="rc-tail"><path d="M64 92C82 92 94 80 90 60" fill="none" stroke="#8b919b" stroke-width="13" stroke-linecap="round"/>'
+    '<path d="M64 92C82 92 94 80 90 60" fill="none" stroke="#33373f" stroke-width="13" stroke-dasharray="5 6" stroke-dashoffset="-3"/>'
+    '<circle cx="90" cy="60" r="6.5" fill="#33373f"/></g>'
+    # body, belly, feet
+    '<ellipse cx="50" cy="84" rx="22" ry="21" fill="#8b919b"/>'
+    '<ellipse cx="50" cy="89" rx="14" ry="13" fill="#dfe2e6"/>'
+    '<ellipse cx="39" cy="104" rx="7.5" ry="4" fill="#33373f"/><ellipse cx="61" cy="104" rx="7.5" ry="4" fill="#33373f"/>'
+    # clipboard with a green check, held in both paws
+    '<rect x="40" y="72" width="20" height="22" rx="2.5" fill="#fff" stroke="#c4c9d0"/>'
+    '<rect x="45.5" y="70" width="9" height="4.5" rx="1.5" fill="#5b6472"/>'
+    '<path d="M44.5 83.5l3.6 3.6 7.4-7.6" fill="none" stroke="#2e9e68" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
+    '<ellipse cx="40" cy="81" rx="4.6" ry="4" fill="#33373f"/><ellipse cx="60" cy="81" rx="4.6" ry="4" fill="#33373f"/>'
+    # ears
+    '<path d="M27 36L23 13l20 11z" fill="#8b919b"/><path d="M29 31.5l-2.5-14 12 7z" fill="#33373f"/>'
+    '<path d="M73 36l4-23-20 11z" fill="#8b919b"/><path d="M71 31.5l2.5-14-12 7z" fill="#33373f"/>'
+    # head, brows, muzzle
+    '<ellipse cx="50" cy="46" rx="28" ry="23" fill="#9aa0a9"/>'
+    '<ellipse cx="37" cy="36" rx="8" ry="4" fill="#f3f4f6"/><ellipse cx="63" cy="36" rx="8" ry="4" fill="#f3f4f6"/>'
+    '<ellipse cx="50" cy="57" rx="15" ry="10" fill="#f3f4f6"/>'
+    # the bandit mask
+    '<path d="M22 46c6-9 20-8 28-1 8-7 22-8 28 1-4 9-18 10-28 4-10 6-24 5-28-4z" fill="#2b2f36"/>'
+    # eyes, which blink now and then
+    '<g class="rc-eye"><circle cx="38" cy="46" r="4" fill="#fff"/><circle cx="39" cy="46.5" r="2.2" fill="#111"/><circle cx="39.8" cy="45.6" r=".8" fill="#fff"/></g>'
+    '<g class="rc-eye"><circle cx="62" cy="46" r="4" fill="#fff"/><circle cx="63" cy="46.5" r="2.2" fill="#111"/><circle cx="63.8" cy="45.6" r=".8" fill="#fff"/></g>'
+    # nose, mouth, cheeks
+    '<ellipse cx="50" cy="55" rx="3.8" ry="2.7" fill="#2b2f36"/>'
+    '<path d="M46 59.5q4 3 8 0" fill="none" stroke="#2b2f36" stroke-width="1.5" stroke-linecap="round"/>'
+    '<circle cx="36" cy="58" r="3" fill="#f4a7a3" opacity=".55"/><circle cx="64" cy="58" r="3" fill="#f4a7a3" opacity=".55"/>'
+    '</g></svg>'
+)
+
+
+def raccoon_facts(summary: dict, rows: list[dict], divisions: list[dict], rates: list[dict],
+                  first: list[dict], changes: list[dict], meta_max: int, has_usage: bool) -> list[dict]:
+    """Short, neutral facts the raccoon shares, rebuilt from each day's data. Each is text, plus an optional link."""
+    day = dt.date.fromisoformat(summary["date"][:10])
+    facts = [{"text": f'{summary["active"]:,} datasets checked on {day.day} {day:%b}.'}]
+    today = [c for c in changes if c["date"] == summary["date"]]
+    if today:
+        facts.append({"text": f'{len(today)} {plural(len(today), "change", "changes")} since the last check.'})
+    kin = next((r for r in rows if "raccoon" in r["title"].lower()), None)
+    if kin:
+        facts.append({"text": "There’s even a dataset about us: ", "link": kin["title"], "href": kin["url"],
+                      "post": " (now retired)." if kin["status"] == "retired" else "."})
+    kept =[d for d in divisions if d["scheduled"] >= 5 and d["pct_on_schedule"] == 100]
+    if kept:
+        d = max(kept, key=lambda d: (d["scheduled"], d["datasets"]))
+        facts.append({"text": f'{d["division"]}: {d["scheduled"]} of {d["scheduled"]} on schedule.'})
+    rate = next((r for r in rates if r["window_days"] and r["datasets"] - r["not_checked"]), None)
+    if rate:
+        facts.append({"text": f'{rate["refresh_rate"]} datasets: {rate["on_schedule"]} of {rate["datasets"] - rate["not_checked"]} on time.'})
+    perfect = sum(1 for r in rows if r["status"] != "retired" and r["metadata_score"] == meta_max)
+    if perfect:
+        facts.append({"text": f"{perfect:,} datasets score {meta_max} out of {meta_max} on metadata."})
+    if has_usage and first:
+        facts.append({"text": "Most viewed needing a refresh: ", "link": first[0]["title"], "href": first[0]["url"], "post": "."})
+    facts.append({"text": "Want updates? There’s a ", "link": "feed", "href": "feed.xml", "post": "."})
+    return facts
+
+
+def raccoon(facts: list[dict]) -> str:
+    data = json.dumps(facts, ensure_ascii=False).replace("</", "<\\/")
+    return ('<button id="raccoon" class="raccoon" type="button" aria-label="Raccoon: show a fact" aria-expanded="false" aria-controls="rc-bubble">'
+            f'{RACCOON_SVG}</button><div id="rc-bubble" class="rc-bubble" hidden></div><span id="rc-live" class="sr" aria-live="polite"></span>'
+            f'<script type="application/json" id="rc-facts">{data}</script>')
 
 
 # ---------- decorations ----------
@@ -440,15 +514,14 @@ a{color:var(--accent);text-underline-offset:2px}
 .brand{display:flex;align-items:center;gap:10px;color:var(--fg);text-decoration:none;white-space:nowrap;line-height:1.15}
 .brand .logo{width:32px;height:32px;flex:none}
 .brand b{display:block;font-size:15px;letter-spacing:-.01em}
-.brand small{display:block;font-size:12px;color:var(--muted);font-weight:500}
 .tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto;padding:2px}
 .tabs::-webkit-scrollbar{display:none}
 .tabs a{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;color:var(--muted);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap;transition:background .2s,color .2s}
 .tabs a:hover{background:var(--accent-soft);color:var(--fg)}
-.tabs a[aria-current=page]{background:var(--accent);color:var(--on-accent);box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 35%,transparent)}
+.tabs a[aria-current=page]{background:var(--accent);color:var(--on-accent)}
 .tabs .n{font-size:11px;font-weight:700;background:var(--track);color:var(--muted);border-radius:999px;padding:1px 7px;font-variant-numeric:tabular-nums}
 .tabs a[aria-current=page] .n{background:color-mix(in srgb,var(--on-accent) 22%,transparent);color:inherit}
-@media (max-width:900px){.topbar .inner{flex-direction:column;align-items:stretch;gap:6px;padding:10px 0 6px}.brand{padding:0 16px}.brand small{display:none}
+@media (max-width:900px){.topbar .inner{flex-direction:column;align-items:stretch;gap:6px;padding:10px 0 6px}.brand{padding:0 16px}
 .tabs{margin:0;padding:2px 16px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 28px),transparent)}}
 
 main{max-width:1200px;margin:0 auto;padding:24px 20px 40px}
@@ -654,6 +727,30 @@ a.dl span span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
 footer{max-width:1200px;margin:0 auto;padding:22px 20px 40px;font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
 footer p{margin:0 0 6px}
 
+/* raccoon */
+.raccoon{position:fixed;right:22px;bottom:12px;width:84px;z-index:15;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:peek .9s cubic-bezier(.2,.9,.3,1.25) .9s both}
+.raccoon:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:14px}
+.raccoon svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 6px 10px rgba(16,24,40,.12));transition:transform .25s cubic-bezier(.2,.8,.2,1.3)}
+.raccoon:hover svg{transform:rotate(-6deg) scale(1.06)}
+.raccoon svg.rc-hop{animation:hop .55s cubic-bezier(.2,.8,.2,1)}
+.rc-bubble{position:fixed;right:22px;bottom:124px;z-index:16;max-width:260px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:11px 15px;font-size:14px;line-height:1.45;box-shadow:var(--shadow-hi);animation:pop .28s cubic-bezier(.2,.8,.2,1.3) both}
+.rc-bubble::after{content:"";position:absolute;right:36px;bottom:-7px;width:12px;height:12px;background:var(--panel);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+.rc-bubble a{font-weight:600}
+.rc-n{display:block;margin-top:5px;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rc-float{animation:hover 3.2s ease-in-out infinite}
+.rc-shadow{fill:rgba(16,24,40,.16);transform-box:fill-box;transform-origin:center;animation:shadow 3.2s ease-in-out infinite}
+.rc-tail{transform-box:view-box;transform-origin:64px 92px;animation:wag 2.6s ease-in-out infinite}
+.rc-eye{transform-box:fill-box;transform-origin:center;animation:blink 5.5s infinite}
+@media (prefers-color-scheme:dark){.rc-shadow{fill:rgba(0,0,0,.45)}.raccoon svg{filter:none}}
+@media (max-width:600px){.raccoon{width:58px;right:10px;bottom:8px}.rc-bubble{right:10px;bottom:86px;max-width:calc(100vw - 20px)}.rc-bubble::after{right:22px}}
+@keyframes peek{from{transform:translateY(130%)}}
+@keyframes hover{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes shadow{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.72);opacity:.55}}
+@keyframes wag{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
+@keyframes hop{30%{transform:translateY(-16px) rotate(-5deg)}60%{transform:translateY(0)}80%{transform:translateY(-4px)}}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+
 /* tooltip */
 .tip{position:fixed;left:0;top:0;z-index:50;pointer-events:none;background:var(--fg);color:var(--bg);font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:8px;opacity:0;transition:opacity .12s;max-width:320px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
 .tip.on{opacity:1}
@@ -667,7 +764,7 @@ footer p{margin:0 0 6px}
 @keyframes fadeup{from{opacity:0;transform:translateY(10px)}}
 @keyframes pulse{70%{box-shadow:0 0 0 10px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media print{.topbar,.chips,.filters,.hero-search,.skip{display:none}.js .panel{display:block!important}.tablewrap.tall{max-height:none;overflow:visible}
+@media print{.topbar,.chips,.filters,.hero-search,.skip,.raccoon,.rc-bubble{display:none}.js .panel{display:block!important}.tablewrap.tall{max-height:none;overflow:visible}
 .hero{color:#000;background:none;border:1px solid #ccc}.hero .lede,.ring-label small{color:#333}.skyline{display:none}}
 """
 
@@ -815,6 +912,31 @@ JS = r"""
   });
   window.addEventListener('scroll', function(){ tip.classList.remove('on'); }, {passive: true});
 
+  /* the raccoon: each click shows the next fact */
+  var rc = document.getElementById('raccoon'), bub = document.getElementById('rc-bubble');
+  var live = document.getElementById('rc-live'), factsEl = document.getElementById('rc-facts');
+  if (rc && bub && factsEl){
+    var facts = JSON.parse(factsEl.textContent), k = 0, art = rc.querySelector('svg');
+    var say = function(){
+      var f = facts[k % facts.length], n = k % facts.length + 1; k++;
+      bub.textContent = '';
+      bub.appendChild(document.createTextNode(f.text));
+      if (f.href){ var a = document.createElement('a'); a.href = f.href; a.textContent = f.link; bub.appendChild(a); }
+      if (f.post) bub.appendChild(document.createTextNode(f.post));
+      var c = document.createElement('span'); c.className = 'rc-n'; c.textContent = n + ' / ' + facts.length; bub.appendChild(c);
+      bub.hidden = false; rc.setAttribute('aria-expanded', 'true');
+      live.textContent = f.text + (f.link || '') + (f.post || '');
+      bub.style.animation = 'none'; void bub.offsetWidth; bub.style.animation = '';
+      art.classList.remove('rc-hop'); void art.getBoundingClientRect(); art.classList.add('rc-hop');
+    };
+    var hush = function(){ bub.hidden = true; rc.setAttribute('aria-expanded', 'false'); };
+    rc.addEventListener('click', function(e){ e.stopPropagation(); say(); });
+    bub.addEventListener('click', function(e){ e.stopPropagation(); });
+    document.addEventListener('click', function(){ if (!bub.hidden) hush(); });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !bub.hidden){ hush(); rc.focus(); } });
+    window.addEventListener('hashchange', hush);
+  }
+
   window.addEventListener('hashchange', function(){ show(true); });
   show(false);
   if (location.hash) window.scrollTo(0, 0);
@@ -886,6 +1008,7 @@ def render_html(cfg, summary, rows, divisions, rates, gaps, first, history, chan
                 '<div class="empty">Nothing to fix first: no dataset that people use is behind schedule or a year old.</div>')
 
     perfect = sum(1 for r in active if r["metadata_score"] == meta_max)
+    facts = raccoon_facts(summary, rows, divisions, rates, first, changes, meta_max, has_usage)
     tabs = [
         ("overview", "Overview", None, overview),
         ("fix-first", "Fix first", len(first),
@@ -933,7 +1056,7 @@ def render_html(cfg, summary, rows, divisions, rates, gaps, first, history, chan
 {symbols()}
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar"><div class="inner">
-<a class="brand" href="#overview">{LOGO}<span><b>{E(title)}</b><small>Independent project</small></span></a>
+<a class="brand" href="#overview">{LOGO}<span><b>{E(title)}</b></span></a>
 <nav class="tabs" aria-label="Sections">{nav}</nav>
 </div></header>
 <main id="main">
@@ -943,6 +1066,7 @@ def render_html(cfg, summary, rows, divisions, rates, gaps, first, history, chan
 <p>{E(cfg["licence_note"])} This is an independent project and is not produced, endorsed or maintained by the City of Toronto.</p>
 <p>Checked {E(fmt_date(summary["date"]))}{f' · <a href="{E(cfg["repo_url"])}">source code</a>' if cfg.get("repo_url") else ""}</p>
 </footer>
+{raccoon(facts)}
 <script>{JS}</script>
 </body>
 </html>

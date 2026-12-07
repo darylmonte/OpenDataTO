@@ -38,7 +38,6 @@ a{color:var(--accent);text-underline-offset:2px}
 .brand{display:flex;align-items:center;gap:10px;color:var(--fg);text-decoration:none;white-space:nowrap;line-height:1.15}
 .brand .logo{width:32px;height:32px;flex:none}
 .brand b{display:block;font-size:15px;letter-spacing:-.01em}
-.brand small{display:block;font-size:12px;color:var(--muted);font-weight:500}
 .tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto;padding:2px}
 .tabs::-webkit-scrollbar{display:none}
 .tabs a{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;color:var(--muted);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap;transition:background .2s,color .2s}
@@ -46,7 +45,7 @@ a{color:var(--accent);text-underline-offset:2px}
 .tabs a[aria-current=page]{background:var(--accent);color:var(--on-accent)}
 .tabs .n{font-size:11px;font-weight:700;background:var(--track);color:var(--muted);border-radius:999px;padding:1px 7px;font-variant-numeric:tabular-nums}
 .tabs a[aria-current=page] .n{background:color-mix(in srgb,var(--on-accent) 22%,transparent);color:inherit}
-@media (max-width:900px){.topbar .inner{flex-direction:column;align-items:stretch;gap:6px;padding:10px 0 6px}.brand{padding:0 16px}.brand small{display:none}
+@media (max-width:900px){.topbar .inner{flex-direction:column;align-items:stretch;gap:6px;padding:10px 0 6px}.brand{padding:0 16px}
 .tabs{margin:0;padding:2px 16px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 28px),transparent)}}
 
 main{max-width:1200px;margin:0 auto;padding:24px 20px 40px}
@@ -252,6 +251,30 @@ a.dl span span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
 footer{max-width:1200px;margin:0 auto;padding:22px 20px 40px;font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
 footer p{margin:0 0 6px}
 
+/* raccoon */
+.raccoon{position:fixed;right:22px;bottom:12px;width:84px;z-index:15;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:peek .9s cubic-bezier(.2,.9,.3,1.25) .9s both}
+.raccoon:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:14px}
+.raccoon svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 6px 10px rgba(16,24,40,.12));transition:transform .25s cubic-bezier(.2,.8,.2,1.3)}
+.raccoon:hover svg{transform:rotate(-6deg) scale(1.06)}
+.raccoon svg.rc-hop{animation:hop .55s cubic-bezier(.2,.8,.2,1)}
+.rc-bubble{position:fixed;right:22px;bottom:124px;z-index:16;max-width:260px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:11px 15px;font-size:14px;line-height:1.45;box-shadow:var(--shadow-hi);animation:pop .28s cubic-bezier(.2,.8,.2,1.3) both}
+.rc-bubble::after{content:"";position:absolute;right:36px;bottom:-7px;width:12px;height:12px;background:var(--panel);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+.rc-bubble a{font-weight:600}
+.rc-n{display:block;margin-top:5px;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rc-float{animation:hover 3.2s ease-in-out infinite}
+.rc-shadow{fill:rgba(16,24,40,.16);transform-box:fill-box;transform-origin:center;animation:shadow 3.2s ease-in-out infinite}
+.rc-tail{transform-box:view-box;transform-origin:64px 92px;animation:wag 2.6s ease-in-out infinite}
+.rc-eye{transform-box:fill-box;transform-origin:center;animation:blink 5.5s infinite}
+@media (prefers-color-scheme:dark){.rc-shadow{fill:rgba(0,0,0,.45)}.raccoon svg{filter:none}}
+@media (max-width:600px){.raccoon{width:58px;right:10px;bottom:8px}.rc-bubble{right:10px;bottom:86px;max-width:calc(100vw - 20px)}.rc-bubble::after{right:22px}}
+@keyframes peek{from{transform:translateY(130%)}}
+@keyframes hover{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes shadow{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.72);opacity:.55}}
+@keyframes wag{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
+@keyframes hop{30%{transform:translateY(-16px) rotate(-5deg)}60%{transform:translateY(0)}80%{transform:translateY(-4px)}}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+
 /* tooltip */
 .tip{position:fixed;left:0;top:0;z-index:50;pointer-events:none;background:var(--fg);color:var(--bg);font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:8px;opacity:0;transition:opacity .12s;max-width:320px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
 .tip.on{opacity:1}
@@ -265,7 +288,7 @@ footer p{margin:0 0 6px}
 @keyframes fadeup{from{opacity:0;transform:translateY(10px)}}
 @keyframes pulse{70%{box-shadow:0 0 0 10px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media print{.topbar,.chips,.filters,.hero-search,.skip{display:none}.js .panel{display:block!important}.tablewrap.tall{max-height:none;overflow:visible}
+@media print{.topbar,.chips,.filters,.hero-search,.skip,.raccoon,.rc-bubble{display:none}.js .panel{display:block!important}.tablewrap.tall{max-height:none;overflow:visible}
 .hero{color:#000;background:none;border:1px solid #ccc}.hero .lede,.ring-label small{color:#333}.skyline{display:none}}
 </style>
 </head>
@@ -273,7 +296,7 @@ footer p{margin:0 0 6px}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-st-behind" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 4.3v4.6M8 11.6v.1" fill="none" style="stroke:var(--g,#fff)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-st-stale" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 4.6V8l2.4 1.6" fill="none" style="stroke:var(--g,#fff)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-st-on_schedule" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M4.8 8.3l2.1 2.1 4.3-4.5" fill="none" style="stroke:var(--g,#fff)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-st-recent" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M4.8 8.3l2.1 2.1 4.3-4.5" fill="none" style="stroke:var(--g,#fff)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-st-external" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M3.6 8.3h2l1.3-2.7 1.9 5 1.2-2.3h2.4" fill="none" style="stroke:var(--g,#fff)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-st-frozen" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M6.4 5.4v5.2M9.6 5.4v5.2" fill="none" style="stroke:var(--g,#fff)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-st-unknown" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.8c-.5.2-.8.6-.8 1.1v.3M8 11.7v.1" fill="none" style="stroke:var(--g,#fff)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-st-retired" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M5 8h6" fill="none" style="stroke:var(--g,#fff)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-db" viewBox="0 0 24 24"><path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12.3l2.7 2.7L16 9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5l9 16H3zM12 10v4.2M12 17.2v.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-cal" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3.5v4M16 3.5v4M9.5 13.5l5 5M14.5 13.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.5V4h8.5l9 9-8.5 8.5zM8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3.2 4M16 6h3a3 3 0 0 1-3.2 4M12 13v4M8.5 20.5h7M10 17h4v3.5h-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-rss" viewBox="0 0 24 24"><path d="M5 5a14 14 0 0 1 14 14M5 11a8 8 0 0 1 8 8M6 18.5v.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="M8.5 8L4.5 12l4 4M15.5 8l4 4-4 4M13.5 5.5l-3 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar"><div class="inner">
-<a class="brand" href="#overview"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0f2a55"/><circle cx="16" cy="16" r="9" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="3.2"/><path d="M16 7a9 9 0 1 1-8.6 6.3" fill="none" stroke="#4ade80" stroke-width="3.2" stroke-linecap="round"/><path d="M12.3 16.2l2.5 2.5 4.9-5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Toronto Open Data Health Check</b><small>Independent project</small></span></a>
+<a class="brand" href="#overview"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0f2a55"/><circle cx="16" cy="16" r="9" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="3.2"/><path d="M16 7a9 9 0 1 1-8.6 6.3" fill="none" stroke="#4ade80" stroke-width="3.2" stroke-linecap="round"/><path d="M12.3 16.2l2.5 2.5 4.9-5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Toronto Open Data Health Check</b></span></a>
 <nav class="tabs" aria-label="Sections"><a href="#overview">Overview</a><a href="#fix-first">Fix first <span class="n">11</span></a><a href="#divisions">Divisions</a><a href="#schedules">Schedules</a><a href="#metadata">Metadata</a><a href="#datasets">All datasets <span class="n">442</span></a><a href="#about">About</a></nav>
 </div></header>
 <main id="main">
@@ -311,6 +334,7 @@ footer p{margin:0 0 6px}
 <p>Contains information licensed under the Open Government Licence – Toronto. This is an independent project and is not produced, endorsed or maintained by the City of Toronto.</p>
 <p>Checked 7 Dec 2026 · <a href="https://github.com/darylmonte/OpenDataTO">source code</a></p>
 </footer>
+<button id="raccoon" class="raccoon" type="button" aria-label="Raccoon: show a fact" aria-expanded="false" aria-controls="rc-bubble"><svg viewBox="0 0 100 118" aria-hidden="true" focusable="false"><ellipse class="rc-shadow" cx="50" cy="112" rx="24" ry="4"/><g class="rc-float"><g class="rc-tail"><path d="M64 92C82 92 94 80 90 60" fill="none" stroke="#8b919b" stroke-width="13" stroke-linecap="round"/><path d="M64 92C82 92 94 80 90 60" fill="none" stroke="#33373f" stroke-width="13" stroke-dasharray="5 6" stroke-dashoffset="-3"/><circle cx="90" cy="60" r="6.5" fill="#33373f"/></g><ellipse cx="50" cy="84" rx="22" ry="21" fill="#8b919b"/><ellipse cx="50" cy="89" rx="14" ry="13" fill="#dfe2e6"/><ellipse cx="39" cy="104" rx="7.5" ry="4" fill="#33373f"/><ellipse cx="61" cy="104" rx="7.5" ry="4" fill="#33373f"/><rect x="40" y="72" width="20" height="22" rx="2.5" fill="#fff" stroke="#c4c9d0"/><rect x="45.5" y="70" width="9" height="4.5" rx="1.5" fill="#5b6472"/><path d="M44.5 83.5l3.6 3.6 7.4-7.6" fill="none" stroke="#2e9e68" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="40" cy="81" rx="4.6" ry="4" fill="#33373f"/><ellipse cx="60" cy="81" rx="4.6" ry="4" fill="#33373f"/><path d="M27 36L23 13l20 11z" fill="#8b919b"/><path d="M29 31.5l-2.5-14 12 7z" fill="#33373f"/><path d="M73 36l4-23-20 11z" fill="#8b919b"/><path d="M71 31.5l2.5-14-12 7z" fill="#33373f"/><ellipse cx="50" cy="46" rx="28" ry="23" fill="#9aa0a9"/><ellipse cx="37" cy="36" rx="8" ry="4" fill="#f3f4f6"/><ellipse cx="63" cy="36" rx="8" ry="4" fill="#f3f4f6"/><ellipse cx="50" cy="57" rx="15" ry="10" fill="#f3f4f6"/><path d="M22 46c6-9 20-8 28-1 8-7 22-8 28 1-4 9-18 10-28 4-10 6-24 5-28-4z" fill="#2b2f36"/><g class="rc-eye"><circle cx="38" cy="46" r="4" fill="#fff"/><circle cx="39" cy="46.5" r="2.2" fill="#111"/><circle cx="39.8" cy="45.6" r=".8" fill="#fff"/></g><g class="rc-eye"><circle cx="62" cy="46" r="4" fill="#fff"/><circle cx="63" cy="46.5" r="2.2" fill="#111"/><circle cx="63.8" cy="45.6" r=".8" fill="#fff"/></g><ellipse cx="50" cy="55" rx="3.8" ry="2.7" fill="#2b2f36"/><path d="M46 59.5q4 3 8 0" fill="none" stroke="#2b2f36" stroke-width="1.5" stroke-linecap="round"/><circle cx="36" cy="58" r="3" fill="#f4a7a3" opacity=".55"/><circle cx="64" cy="58" r="3" fill="#f4a7a3" opacity=".55"/></g></svg></button><div id="rc-bubble" class="rc-bubble" hidden></div><span id="rc-live" class="sr" aria-live="polite"></span><script type="application/json" id="rc-facts">[{"text": "442 datasets checked on 7 Dec."}, {"text": "There’s even a dataset about us: ", "link": "Toronto Raccoon Activity Index", "href": "https://open.toronto.ca/dataset/toronto-raccoon-activity-index/", "post": " (now retired)."}, {"text": "Toronto Police Services: 37 of 37 on schedule."}, {"text": "Daily datasets: 39 of 43 on time."}, {"text": "281 datasets score 8 out of 8 on metadata."}, {"text": "Most viewed needing a refresh: ", "link": "Sidewalk Inventory", "href": "https://open.toronto.ca/dataset/sidewalk-inventory/", "post": "."}, {"text": "Want updates? There’s a ", "link": "feed", "href": "feed.xml", "post": "."}]</script>
 <script>
 (function(){
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -454,6 +478,31 @@ footer p{margin:0 0 6px}
     tip.style.transform = 'translate(' + x + 'px,' + y + 'px)';
   });
   window.addEventListener('scroll', function(){ tip.classList.remove('on'); }, {passive: true});
+
+  /* the raccoon: each click shows the next fact */
+  var rc = document.getElementById('raccoon'), bub = document.getElementById('rc-bubble');
+  var live = document.getElementById('rc-live'), factsEl = document.getElementById('rc-facts');
+  if (rc && bub && factsEl){
+    var facts = JSON.parse(factsEl.textContent), k = 0, art = rc.querySelector('svg');
+    var say = function(){
+      var f = facts[k % facts.length], n = k % facts.length + 1; k++;
+      bub.textContent = '';
+      bub.appendChild(document.createTextNode(f.text));
+      if (f.href){ var a = document.createElement('a'); a.href = f.href; a.textContent = f.link; bub.appendChild(a); }
+      if (f.post) bub.appendChild(document.createTextNode(f.post));
+      var c = document.createElement('span'); c.className = 'rc-n'; c.textContent = n + ' / ' + facts.length; bub.appendChild(c);
+      bub.hidden = false; rc.setAttribute('aria-expanded', 'true');
+      live.textContent = f.text + (f.link || '') + (f.post || '');
+      bub.style.animation = 'none'; void bub.offsetWidth; bub.style.animation = '';
+      art.classList.remove('rc-hop'); void art.getBoundingClientRect(); art.classList.add('rc-hop');
+    };
+    var hush = function(){ bub.hidden = true; rc.setAttribute('aria-expanded', 'false'); };
+    rc.addEventListener('click', function(e){ e.stopPropagation(); say(); });
+    bub.addEventListener('click', function(e){ e.stopPropagation(); });
+    document.addEventListener('click', function(){ if (!bub.hidden) hush(); });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !bub.hidden){ hush(); rc.focus(); } });
+    window.addEventListener('hashchange', hush);
+  }
 
   window.addEventListener('hashchange', function(){ show(true); });
   show(false);
