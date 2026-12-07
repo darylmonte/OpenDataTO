@@ -155,15 +155,16 @@ def ring(pct: int | None) -> str:
             f'<circle class="ring-track" cx="64" cy="64" r="{r}"/>'
             f'<circle class="ring-arc" cx="64" cy="64" r="{r}" stroke="url(#rg)" transform="rotate(-90 64 64)" '
             f'style="stroke-dasharray:{circ:.1f};stroke-dashoffset:{off:.1f};--c0:{circ:.1f}"/></svg>'
-            f'<div class="ring-label">{count(pct, suffix="%")}<small>of datasets with a fixed schedule are on time</small></div></div>')
+            f'<div class="ring-label">{count(pct, suffix="%")}<small>on schedule</small></div></div>')
 
 
 # ---------- overview pieces ----------
 
 def kpi(href: str, ic: str, tone: str, label: str, value: str, note: str) -> str:
     cls = f" s-{tone}" if tone else ""
+    note_html = f'<span class="note">{E(note)}</span>' if note else ""
     return (f'<a class="card kpi{cls}" href="{href}"><span class="kpi-ic">{icon(ic)}</span>'
-            f'<span class="label">{E(label)}</span><span class="value">{value}</span><span class="note">{E(note)}</span>'
+            f'<span class="label">{E(label)}</span><span class="value">{value}</span>{note_html}'
             f'{icon("arrow", "go")}</a>')
 
 
@@ -188,25 +189,23 @@ def spotlights(rows: list[dict], divisions: list[dict], first: list[dict], has_u
     cards = []
     if has_usage and first:
         r = first[0]
-        cards.append(("eye", r["status"], "Most-viewed out-of-date dataset", r["title"], r["url"],
-                      f'{fmt_int(r["views_12m"])} page views in the last year. Last refreshed {fmt_date(r["last_refreshed"])}.'))
+        cards.append(("eye", r["status"], "Most viewed, needs a refresh", r["title"], r["url"],
+                      f'{fmt_int(r["views_12m"])} page views in 12 months. Last refreshed {fmt_date(r["last_refreshed"])}.'))
     behind = [r for r in active if r["status"] == "behind" and r["days_late"] is not None]
     if behind:
         r = max(behind, key=lambda r: r["days_late"])
-        cards.append(("alert", "behind", "Furthest behind its schedule", r["title"], r["url"],
-                      f'Stated refresh: {r["refresh_rate"]}. Last refreshed {fmt_date(r["last_refreshed"])}, '
-                      f'{fmt_int(r["days_late"])} days past its window.'))
+        cards.append(("alert", "behind", "Furthest behind schedule", r["title"], r["url"],
+                      f'Stated refresh: {r["refresh_rate"]}. Last refreshed {fmt_date(r["last_refreshed"])}.'))
     old = [r for r in active if r["status"] in PROBLEM_STATUSES and r["age_days"] is not None]
     if old:
         r = max(old, key=lambda r: r["age_days"])
-        yrs = r["age_days"] // 365
         cards.append(("cal", r["status"], "Oldest refresh date", r["title"], r["url"],
-                      f'Last refreshed {fmt_date(r["last_refreshed"])}, over {yrs} {plural(yrs, "year", "years")} ago.'))
+                      f'Last refreshed {fmt_date(r["last_refreshed"])}.'))
     kept = [d for d in divisions if d["scheduled"] >= 5 and d["pct_on_schedule"] == 100]
     if kept:
         d = max(kept, key=lambda d: (d["scheduled"], d["datasets"]))
-        cards.append(("trophy", "on_schedule", "Best-kept promise", d["division"], tab_href("datasets", division=d["division"]),
-                      f'All {d["scheduled"]} of its datasets with a fixed schedule are on schedule.'))
+        cards.append(("trophy", "on_schedule", "Fully on schedule", d["division"], tab_href("datasets", division=d["division"]),
+                      f'{d["scheduled"]} of {d["scheduled"]} scheduled datasets on schedule.'))
     if not cards:
         return ""
     out = []
@@ -214,7 +213,7 @@ def spotlights(rows: list[dict], divisions: list[dict], first: list[dict], has_u
         h = href if href.startswith("#") else E(href)
         out.append(f'<a class="card spot s-{tone}" href="{h}"><span class="spot-ic">{icon(ic)}</span>'
                    f'<span class="eyebrow">{E(eyebrow)}</span><span class="spot-title">{E(title)}</span><span class="spot-text">{E(text)}</span></a>')
-    return f'<h2 class="row-title">Stories in the data</h2><div class="spots">{"".join(out)}</div>'
+    return f'<h2 class="row-title">Highlights</h2><div class="spots">{"".join(out)}</div>'
 
 
 def rank_list(rows: list[dict], has_usage: bool, compact: bool = False) -> str:
@@ -237,8 +236,7 @@ def rank_list(rows: list[dict], has_usage: bool, compact: bool = False) -> str:
 
 def changes_list(changes: list[dict], limit: int = 12) -> str:
     if not changes:
-        return ('<div class="empty">' + icon("cal") + '<p>Changes appear here from the second daily run on: datasets that fall behind, '
-                'catch up, go a year without an update, or are added or retired.</p></div>')
+        return '<div class="empty">' + icon("cal") + '<p>No changes yet.</p></div>'
     items = "".join(
         f'<li><span class="sw s-{CHANGE_STATUS.get(c["kind"], "unknown")}" aria-hidden="true"></span>'
         f'<time datetime="{E(c["date"])}">{E(fmt_date(c["date"]))}</time> {link(c["url"], c["text"])}</li>' for c in changes[:limit])
@@ -248,7 +246,7 @@ def changes_list(changes: list[dict], limit: int = 12) -> str:
 def trend(history: list[dict]) -> str:
     pts = [h for h in history if h.get("behind") not in (None, "")]
     if len(pts) < 2:
-        return '<p class="muted small">The trend line appears once the check has run on two or more days.</p>'
+        return '<p class="muted small">Not enough history yet.</p>'
     vals = [int(h["behind"]) + int(h["stale"]) for h in pts]
     lo, hi = min(vals), max(vals)
     span = (hi - lo) or 1
@@ -378,7 +376,7 @@ def all_table(rows: list[dict], counts: dict, active: int, has_usage: bool, meta
         f'{th("Status", "status")}{th("Dataset", "title")}{th("Division", "division")}{th("Stated refresh", "rate")}'
         f'{th("Last refreshed", "last")}{th("Days since", "age", True)}{views_th}{th("Metadata", "meta", True)}'
         f'</tr></thead><tbody>{"".join(body)}</tbody></table></div>'
-        '<p id="none" class="empty" hidden>No dataset matches. Try another word or clear a filter.</p>')
+        '<p id="none" class="empty" hidden>No matches.</p>')
 
 
 def method(cfg: dict, summary: dict, usage_months: list[str]) -> str:
@@ -389,7 +387,7 @@ def method(cfg: dict, summary: dict, usage_months: list[str]) -> str:
                  f'adding up every URL variant of each dataset page, {E(usage_months[0][:4])}-{E(usage_months[0][4:])} to {E(usage_months[-1][:4])}-{E(usage_months[-1][4:])}.</li>')
     checks = "".join(f"<li>{E(label)}</li>" for _, label in METADATA_CHECKS)
     return (
-        '<div class="card prose"><h3>Freshness rules</h3><p>Each dataset says how often it is refreshed. The check compares that promise with the portal\'s own '
+        '<div class="card prose"><h3>Freshness rules</h3><p>Each dataset says how often it is refreshed. The check compares that with the portal\'s own '
         '"last refreshed" date. A dataset with a fixed schedule is behind once its last refresh is older than:</p>'
         f'<ul class="windows">{windows}</ul>'
         f'<p>Datasets refreshed "as available" have no schedule to miss, so they are flagged only after {cfg["unscheduled_stale_after_days"]} days without a refresh. '
@@ -832,32 +830,28 @@ def render_html(cfg, summary, rows, divisions, rates, gaps, first, history, chan
     active = [r for r in rows if r["status"] != "retired"]
     n_active = len(active)
     n_behind, n_stale = c["behind"], c["stale"]
-    problem_views = sum(r["views_12m"] or 0 for r in rows if r["status"] in PROBLEM_STATUSES) if has_usage else None
     pct = summary["pct_on_schedule"]
     meta_max = summary["metadata_max"]
 
     # hero
     noun = (f"{place} " if place else "") + plural(n_behind, "dataset", "datasets")
-    h1 = (f'<span class="big">{count(n_behind)}</span> {E(noun)} {plural(n_behind, "is", "are")} behind the refresh schedule '
-          f'{plural(n_behind, "it promises", "they promise")}')
-    lede = f'Another <b>{fmt_int(n_stale)}</b> {plural(n_stale, "has", "have")} gone over a year without a refresh.'
-    if has_usage:
-        lede += f' Together they drew <b>{fmt_int(problem_views)}</b> page views in the last 12 months.'
-    plain = (f'{n_behind:,} of {n_active:,} active datasets on {cfg["portal_name"]} are behind the refresh schedule they advertise, '
-             f'and {n_stale:,} more have gone over a year without a refresh. Checked daily.')
+    h1 = (f'<span class="big">{count(n_behind)}</span> {E(noun)} {plural(n_behind, "is", "are")} behind '
+          f'{plural(n_behind, "its", "their")} stated refresh schedule')
+    verb = plural(n_stale, "hasn’t", "haven’t")
+    lede = f'Another <b>{fmt_int(n_stale)}</b> {verb} been refreshed in over a year.'
+    plain = (f'{n_behind:,} of {n_active:,} active datasets on {cfg["portal_name"]} are behind their stated refresh schedule, '
+             f'and {n_stale:,} more {verb} been refreshed in over a year.')
 
     # KPI tiles
     kpis = [
-        kpi(tab_href("datasets"), "db", "", "Active datasets", count(n_active), f'{fmt_int(c["retired"])} more are retired'),
+        kpi(tab_href("datasets"), "db", "", "Active datasets", count(n_active), f'{fmt_int(c["retired"])} retired'),
         kpi(tab_href("schedules"), "check", "on_schedule", "On schedule", count(pct, suffix="%") if pct is not None else "—",
-            f'{fmt_int(c["on_schedule"])} of {fmt_int(summary["scheduled"])} with a fixed schedule'),
-        kpi(tab_href("datasets", status="behind"), "alert", "behind", "Behind schedule", count(n_behind), "past the window their schedule allows"),
-        kpi(tab_href("datasets", status="stale"), "cal", "stale", "No update in over a year", count(n_stale), 'refreshed "as available"'),
+            f'{fmt_int(c["on_schedule"])} of {fmt_int(summary["scheduled"])}'),
+        kpi(tab_href("datasets", status="behind"), "alert", "behind", "Behind schedule", count(n_behind), ""),
+        kpi(tab_href("datasets", status="stale"), "cal", "stale", "No update in over a year", count(n_stale), ""),
     ]
-    if has_usage:
-        kpis.append(kpi(tab_href("fix-first"), "eye", "", "Views of out-of-date data", count(problem_views), "dataset page views, last 12 months"))
     kpis.append(kpi(tab_href("metadata"), "tag", "", "Average metadata score",
-                    f'{count(summary["metadata_avg"], dec=1)}<small>/{meta_max}</small>', "description, contact, open format, API…"))
+                    f'{count(summary["metadata_avg"], dec=1)}<small>/{meta_max}</small>', ""))
 
     top = first[:5]
     preview = (rank_list(top, has_usage, compact=True) if top else
@@ -865,31 +859,29 @@ def render_html(cfg, summary, rows, divisions, rates, gaps, first, history, chan
     overview = f"""
 <div class="hero">
 <div class="hero-text">
-<p class="live"><span class="pulse" aria-hidden="true"></span>Checked {E(fmt_date(summary["date"]))} · updated every morning</p>
+<p class="live"><span class="pulse" aria-hidden="true"></span>Checked {E(fmt_date(summary["date"]))}</p>
 <h1 id="h-overview">{h1}</h1>
 <p class="lede">{lede}</p>
 <form class="hero-search" id="hero-search" role="search" action="#datasets"><label class="sr" for="hq">Find a dataset</label>{icon("search")}
-<input id="hq" type="search" placeholder="Find a dataset, e.g. bike share" autocomplete="off"><button type="submit">Search</button></form>
+<input id="hq" type="search" placeholder="Find a dataset" autocomplete="off"><button type="submit">Search</button></form>
 </div>
 {ring(pct)}
 {skyline()}
 </div>
 <div class="kpis">{"".join(kpis)}</div>
-<section class="card"><div class="sec-head"><h2>Status of every active dataset</h2><a class="more" href="{tab_href("datasets")}">Browse them all {icon("arrow")}</a></div>
-<p class="sub">Click a status to see its datasets. Grey segments are not judged: live feeds served from other systems, and datasets not meant to change.</p>
+<section class="card"><div class="sec-head"><h2>Status of active datasets</h2><a class="more" href="{tab_href("datasets")}">Browse all {icon("arrow")}</a></div>
 {status_bar(summary)}</section>
 {spotlights(rows, divisions, first, has_usage)}
 <div class="grid2">
 <section class="card"><div class="sec-head"><h2>Fix first</h2>{f'<a class="more" href="{tab_href("fix-first")}">See all {len(first)} {icon("arrow")}</a>' if first else ""}</div>
-<p class="sub">Out-of-date datasets that people still use, most viewed first.</p>{preview}</section>
+<p class="sub">Most viewed first.</p>{preview}</section>
 <section class="card"><div class="sec-head"><h2>What changed</h2><a class="subscribe" href="feed.xml">{icon("rss")}Subscribe</a></div>
-<p class="sub">Datasets that fell behind, caught up, or went a year without an update.</p>{changes_list(changes)}
+{changes_list(changes)}
 <h3 class="minor">Behind or a year old, over time</h3>{trend(history)}</section>
 </div>"""
 
-    fix_note = (f"Datasets behind their schedule or a year old with at least {cfg['fix_first_min_views']:,} dataset page views in the last 12 months, "
-                "most viewed first. These are where a refresh would help the most people." if has_usage
-                else "Datasets behind their schedule or a year old, oldest first.")
+    fix_note = (f"Behind schedule or no update in a year, with at least {cfg['fix_first_min_views']:,} page views in the last 12 months. Most viewed first."
+                if has_usage else "Behind schedule or no update in a year. Oldest first.")
     fix_body = (f'<div class="card">{rank_list(first, has_usage)}</div>' if first else
                 '<div class="empty">Nothing to fix first: no dataset that people use is behind schedule or a year old.</div>')
 
@@ -899,25 +891,21 @@ def render_html(cfg, summary, rows, divisions, rates, gaps, first, history, chan
         ("fix-first", "Fix first", len(first),
          f'<div class="panel-head"><h2 id="h-fix-first">Fix first</h2><p>{E(fix_note)}</p></div>{fix_body}'),
         ("divisions", "Divisions", None,
-         '<div class="panel-head"><h2 id="h-divisions">By division</h2><p>How each owning division is keeping its datasets up to date. '
-         'Click a column to sort, or a division to see its datasets. "On schedule" counts only datasets with a fixed schedule.</p></div>'
+         '<div class="panel-head"><h2 id="h-divisions">By division</h2></div>'
          f'<div class="card">{division_table(divisions, rows, has_usage, meta_max)}</div>'),
         ("schedules", "Schedules", None,
-         '<div class="panel-head"><h2 id="h-schedules">By stated schedule</h2><p>How each promised refresh rate is holding up. Bar length is the number of active datasets; '
-         '"current" means on schedule, or for "as available" datasets, refreshed within a year.</p></div>'
+         '<div class="panel-head"><h2 id="h-schedules">By stated schedule</h2></div>'
          f'<div class="card">{schedule_bars(rates)}<details class="table"><summary>Show as a table</summary>{rate_table(rates)}</details></div>'),
         ("metadata", "Metadata", None,
-         '<div class="panel-head"><h2 id="h-metadata">Metadata gaps</h2><p>The details that help people find, trust and use a dataset. '
-         'Each active dataset scores one point per check.</p></div>'
+         '<div class="panel-head"><h2 id="h-metadata">Metadata gaps</h2></div>'
          f'<div class="stats"><div class="card stat"><span class="label">Average score</span><div class="value">{count(summary["metadata_avg"], dec=1)}<small>/{meta_max}</small></div></div>'
          f'<div class="card stat"><span class="label">Perfect {meta_max}/{meta_max}</span><div class="value">{count(perfect)}</div><span class="muted small">of {fmt_int(n_active)} active datasets</span></div></div>'
-         f'<div class="card"><h2>Missing, by check</h2><p class="sub">Active datasets missing each piece of metadata.</p>{metadata_meters(gaps)}</div>'),
+         f'<div class="card"><h2>Missing, by check</h2>{metadata_meters(gaps)}</div>'),
         ("datasets", "All datasets", n_active,
-         '<div class="panel-head"><h2 id="h-datasets">Every dataset</h2><p>Search, filter and sort. Point at a metadata score to see what is missing. '
-         'The address bar keeps your filters, so you can share the view.</p></div>'
+         '<div class="panel-head"><h2 id="h-datasets">Every dataset</h2></div>'
          f'<div class="card">{all_table(rows, c, n_active, has_usage, meta_max)}</div>'),
         ("about", "About", None,
-         '<div class="panel-head"><h2 id="h-about">How it works</h2><p>An independent daily check of the refresh dates and metadata '
+         '<div class="panel-head"><h2 id="h-about">How it works</h2><p>An independent check of the refresh dates and metadata '
          f'published on <a href="{E(cfg["portal_url"])}">{E(cfg["portal_name"])}</a>.</p></div>'
          f'{method(cfg, summary, usage_months)}<h2 class="row-title">Download the data</h2>{downloads(cfg)}'),
     ]
@@ -945,7 +933,7 @@ def render_html(cfg, summary, rows, divisions, rates, gaps, first, history, chan
 {symbols()}
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar"><div class="inner">
-<a class="brand" href="#overview">{LOGO}<span><b>{E(title)}</b><small>Independent daily check of {E(cfg["portal_name"])}</small></span></a>
+<a class="brand" href="#overview">{LOGO}<span><b>{E(title)}</b><small>Independent project</small></span></a>
 <nav class="tabs" aria-label="Sections">{nav}</nav>
 </div></header>
 <main id="main">
@@ -953,7 +941,7 @@ def render_html(cfg, summary, rows, divisions, rates, gaps, first, history, chan
 </main>
 <footer>
 <p>{E(cfg["licence_note"])} This is an independent project and is not produced, endorsed or maintained by the City of Toronto.</p>
-<p>Checked {E(fmt_date(summary["date"]))} · {fmt_int(summary["listed"])} datasets listed · generated {E(summary["generated_at"][:16].replace("T", " "))} UTC{f' · <a href="{E(cfg["repo_url"])}">source code</a>' if cfg.get("repo_url") else ""}</p>
+<p>Checked {E(fmt_date(summary["date"]))}{f' · <a href="{E(cfg["repo_url"])}">source code</a>' if cfg.get("repo_url") else ""}</p>
 </footer>
 <script>{JS}</script>
 </body>

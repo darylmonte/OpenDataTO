@@ -2,7 +2,7 @@
 
 **Is each dataset on Toronto's open data portal refreshed as often as it says it is?**
 
-Every dataset on [open.toronto.ca](https://open.toronto.ca/) states a refresh rate: daily, weekly, monthly, annually, "as available". Nothing checks that promise. This project does, every day. It publishes the result as a public web page, open data files and a feed you can subscribe to.
+Every dataset on [open.toronto.ca](https://open.toronto.ca/) states a refresh rate: daily, weekly, monthly, annually, "as available". This project checks each dataset against its last refresh date, every day. It publishes the result as a public web page, open data files and a feed you can subscribe to.
 
 **Live report:** https://darylmonte.github.io/OpenDataTO/
 
@@ -10,8 +10,7 @@ Every dataset on [open.toronto.ca](https://open.toronto.ca/) states a refresh ra
 
 - **29** of the 242 active datasets with a fixed schedule are **behind** it. That leaves **88%** on schedule.
 - **64** datasets refreshed "as available" have gone **over a year** without an update. Many still carry the July 2019 date from when they moved to the current portal.
-- Those 93 datasets drew **26,268 dataset page views** in the last 12 months. So people are still looking at out-of-date data.
-- The **fix-first list** ranks them by how many people they reach. Sidewalk Inventory tops it: about 4,100 page views a year, last refreshed 23 July 2019.
+- The **fix-first list** ranks those 93 by page views, so the ones people use most come first. Sidewalk Inventory tops it: about 4,100 page views a year, last refreshed 23 July 2019.
 - On metadata, **144** active datasets can't be queried through the API, and **99** offer no open machine-readable format.
 
 ## What it checks
@@ -53,7 +52,7 @@ Each active dataset scores one point per check, out of 8:
 
 ### Demand
 
-Page views come from the City's own [Open Data Portal Usage](https://open.toronto.ca/dataset/open-data-web-analytics/) dataset. They are used to rank the fix-first list, so the out-of-date datasets that reach the most people come first.
+Page views come from the City's own [Open Data Portal Usage](https://open.toronto.ca/dataset/open-data-web-analytics/) dataset. They are used to rank the fix-first list, so the flagged datasets that reach the most people come first.
 
 ## What it publishes
 
