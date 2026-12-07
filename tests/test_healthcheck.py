@@ -155,6 +155,17 @@ class Report(unittest.TestCase):
             self.assertEqual(len(previous), 2)
             self.assertEqual(history[0]["date"], "2026-12-07")
 
+    def test_page_has_a_tab_for_every_section(self):
+        rows = analyze.assess([pkg("a", owner_division="Parks & Recreation"), pkg("b", rate="Weekly", last="2026-10-01")], CFG, NOW, {"b": 600})
+        s = analyze.summarize(rows, NOW)
+        page = report.render_html(CFG, s, rows, analyze.by_division(rows), analyze.by_refresh_rate(rows, CFG),
+                                  analyze.metadata_gaps(rows), analyze.fix_first(rows, 500), analyze.update_history([], s), [], ["202512"])
+        for tab in ["overview", "fix-first", "divisions", "schedules", "metadata", "datasets", "about"]:
+            self.assertIn(f'<a href="#{tab}"', page)
+            self.assertIn(f'<section class="panel" id="{tab}"', page)
+        self.assertIn('href="#datasets?division=Parks%20%26%20Recreation"', page)
+        self.assertEqual(page.count("<h1"), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

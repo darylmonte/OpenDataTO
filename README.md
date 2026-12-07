@@ -61,7 +61,7 @@ Everything goes into `docs/`, which GitHub Pages serves:
 
 | File | What's in it |
 |---|---|
-| `index.html` | The report: status overview, fix-first list, changes, schedules, divisions, metadata gaps, and a searchable table of every dataset |
+| `index.html` | The report, in tabs: Overview, Fix first, Divisions, Schedules, Metadata, All datasets and About. Each tab has its own link (`#divisions`), and the dataset list keeps its filters in the link (`#datasets?status=behind`), so any view can be shared |
 | `data/health.json` | Everything above as JSON |
 | `data/datasets.csv` | One row per dataset: status, age, days late, page views, metadata score and what is missing |
 | `data/divisions.csv` | One row per owning division |
@@ -94,6 +94,7 @@ python3 -m unittest discover tests
 Every portal-specific detail lives in `config.json`:
 
 - `ckan_api` is the portal's API root, ending in `/api/3/action/`.
+- `place` is the city or region named in the headline, such as "29 Toronto datasets are behind…". Leave it empty to say just "datasets".
 - `dataset_url` is the link pattern for a dataset page, with `{name}` as the placeholder.
 - `fields` maps the portal's own field names: refresh rate, last refreshed, retired flag, owner, publish date, topics, formats and contacts. Portals without a `last_refreshed` field can set `"fallback_last_refreshed": "metadata_modified"`.
 - `windows_days`, `external_rates` and `frozen_rates` must match the refresh-rate values the portal uses.

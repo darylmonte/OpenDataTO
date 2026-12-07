@@ -1,6 +1,7 @@
 {
   "portal_name": "City of Toronto Open Data",
   "report_title": "Toronto Open Data Health Check",
+  "place": "Toronto",
   "ckan_api": "https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/",
   "dataset_url": "https://open.toronto.ca/dataset/{name}/",
   "portal_url": "https://open.toronto.ca/",
