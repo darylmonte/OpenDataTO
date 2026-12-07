@@ -1,0 +1,42 @@
+name: Daily health check
+
+on:
+  schedule:
+    - cron: "23 11 * * *"   # 11:23 UTC, about 6:23 am in Toronto
+  workflow_dispatch:         # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: health-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test
+        run: python -m unittest discover tests
+
+      - name: Run the check
+        run: python -m healthcheck --config config.json --out docs
+
+      - name: Publish the report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs
+          if git diff --cached --quiet; then
+            echo "Nothing changed"
+          else
+            git commit -m "Health check $(date -u +%Y-%m-%d)"
+            git push
+          fi

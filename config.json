@@ -1,0 +1,40 @@
+{
+  "portal_name": "City of Toronto Open Data",
+  "report_title": "Toronto Open Data Health Check",
+  "ckan_api": "https://ckan0.cf.opendata.inter.prod-toronto.ca/api/3/action/",
+  "dataset_url": "https://open.toronto.ca/dataset/{name}/",
+  "portal_url": "https://open.toronto.ca/",
+  "repo_url": "https://github.com/darylmonte/OpenDataTO",
+  "site_url": "https://darylmonte.github.io/OpenDataTO/",
+  "licence_note": "Contains information licensed under the Open Government Licence – Toronto.",
+  "fields": {
+    "refresh_rate": "refresh_rate",
+    "last_refreshed": "last_refreshed",
+    "retired": "is_retired",
+    "division": "owner_division",
+    "published": "date_published",
+    "topics": "topics",
+    "formats": "formats",
+    "contact": ["owner_email", "maintainer_email", "author_email"]
+  },
+  "windows_days": {
+    "Daily": 7,
+    "Weekly": 21,
+    "Monthly": 62,
+    "Quarterly": 120,
+    "Semi-annually": 215,
+    "Annually": 400
+  },
+  "external_rates": ["Real-time"],
+  "frozen_rates": ["Will not be Refreshed"],
+  "unscheduled_stale_after_days": 365,
+  "fix_first_min_views": 500,
+  "usage": {
+    "package": "open-data-web-analytics",
+    "pageviews_resource": "Page Views and Time Based Metrics",
+    "url_column": "Link Source -Page URL",
+    "views_column": "Views",
+    "month_column": "Month",
+    "dataset_url_pattern": "open\\.toronto\\.ca/dataset/([^/?#]+)"
+  }
+}
