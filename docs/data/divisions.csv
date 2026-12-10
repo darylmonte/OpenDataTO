@@ -1,6 +1,7 @@
 division,datasets,scheduled,on_schedule,behind,stale,pct_on_schedule,metadata_avg,views_12m
 Transportation Services,64,32,27,5,12,84,7.5,41171
 City Clerk's Office,32,11,9,2,7,82,7.4,18816
+"Environment, Climate & Forestry",12,4,4,0,6,100,7.2,10471
 Solid Waste Management Services,8,4,2,2,4,50,7.1,1927
 Toronto Office of Recovery and Rebuild,6,0,0,0,6,,7,72
 Information & Technology,29,16,13,3,2,81,7.6,31483
@@ -8,15 +9,13 @@ Strategic & Corporate Policy,6,0,0,0,5,,6,107
 City Planning,24,8,8,0,4,100,7.4,22555
 Economic Development & Culture,21,13,10,3,1,77,7.6,5651
 Revenue Services,7,6,3,3,1,50,6.6,2810
-Environment & Energy,4,0,0,0,4,,6.5,171
 Toronto Paramedic Services,8,7,4,3,0,57,6.4,1665
 Toronto Public Health,19,11,10,1,1,91,7.8,14736
 Toronto Water,17,3,2,1,1,67,7.7,8457
+Parks & Recreation,13,8,8,0,2,100,7.7,9570
 Toronto Shelter & Support Services,11,6,5,1,1,83,7.4,6765
 Accounting Services,5,5,3,2,0,60,6.4,1167
-"Environment, Climate & Forestry",5,2,2,0,2,100,7.2,9038
 Court Services,3,1,1,0,2,100,6.7,95
-"Parks, Forestry & Recreation",3,0,0,0,2,,6.7,309
 "Equity, Diversity & Human Rights",2,0,0,0,2,,6,35
 Municipal Licensing & Standards,15,14,14,0,1,100,7.9,31707
 "Social Development, Finance & Administration",13,3,3,0,1,100,7.5,24518
@@ -29,13 +28,11 @@ Seniors Services & Long-Term Care,2,0,0,0,1,,7.5,367
 Corporate Finance,1,1,0,1,0,0,7,141
 People & Equity,1,0,0,0,1,,6,202
 Toronto Police Services,42,37,37,0,0,100,8,25775
-Parks & Recreation,10,8,8,0,0,100,8,9261
 Toronto Public Library,9,7,7,0,0,100,7.8,4199
 Fire Services,5,3,3,0,0,100,8,4971
 Purchasing & Materials Management,5,3,3,0,0,100,7.6,2158
 Toronto Parking Authority,4,3,3,0,0,100,7.2,6053
 Development Review,3,2,2,0,0,100,7.3,2674
-Environment & Climate,3,2,2,0,0,100,8,1262
 311 Toronto,2,2,2,0,0,100,6,3148
 Children's Services,2,2,2,0,0,100,8,1895
 Corporate Real Estate Management,2,1,1,0,0,100,8,459
