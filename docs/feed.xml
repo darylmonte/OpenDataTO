@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom"><title>Toronto Open Data Health Check: changes</title><id>https://darylmonte.github.io/OpenDataTO/feed.xml</id>
-<updated>2026-12-14T02:33:47Z</updated><link rel="self" href="https://darylmonte.github.io/OpenDataTO/feed.xml"/><author><name>Open Data Health Check</name></author>
-
+<updated>2026-12-15T08:47:30Z</updated><link rel="self" href="https://darylmonte.github.io/OpenDataTO/feed.xml"/><author><name>Open Data Health Check</name></author>
+<entry><id>https://darylmonte.github.io/OpenDataTO/feed.xml#2026-12-15-fell_behind-web-analytics</id><title>Web Analytics fell behind its weekly schedule</title><updated>2026-12-15T00:00:00Z</updated>
+<link href="https://open.toronto.ca/dataset/web-analytics/"/><summary>Web Analytics fell behind its weekly schedule (2026-12-15)</summary></entry>
 </feed>

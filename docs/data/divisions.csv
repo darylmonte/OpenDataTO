@@ -1,10 +1,10 @@
 division,datasets,scheduled,on_schedule,behind,stale,pct_on_schedule,metadata_avg,views_12m
 Transportation Services,64,32,27,5,12,84,7.5,41171
 City Clerk's Office,32,11,9,2,7,82,7.4,18816
+Information & Technology,29,16,12,4,2,75,7.6,31483
 "Environment, Climate & Forestry",12,4,4,0,6,100,7.2,10471
 Solid Waste Management Services,8,4,2,2,4,50,7.1,1927
 Toronto Office of Recovery and Rebuild,6,0,0,0,6,,7,72
-Information & Technology,29,16,13,3,2,81,7.6,31483
 Strategic & Corporate Policy,6,0,0,0,5,,6,107
 City Planning,24,8,8,0,4,100,7.4,22555
 Economic Development & Culture,21,13,10,3,1,77,7.6,5651
