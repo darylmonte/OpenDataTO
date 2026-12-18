@@ -1,5 +1,13 @@
 [
  {
+  "date": "2026-12-18",
+  "name": "toronto-employment-survey-summary-tables",
+  "title": "Toronto Employment Survey Summary Tables",
+  "url": "https://open.toronto.ca/dataset/toronto-employment-survey-summary-tables/",
+  "kind": "went_stale",
+  "text": "Toronto Employment Survey Summary Tables has gone a year without an update"
+ },
+ {
   "date": "2026-12-16",
   "name": "building-permits-solar-hot-water-heaters",
   "title": "Building Permits - Solar Hot Water Heaters",
