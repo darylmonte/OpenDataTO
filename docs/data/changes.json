@@ -1,5 +1,13 @@
 [
  {
+  "date": "2026-12-26",
+  "name": "intersection-file-city-of-toronto",
+  "title": "Intersection File - City of Toronto",
+  "url": "https://open.toronto.ca/dataset/intersection-file-city-of-toronto/",
+  "kind": "fell_behind",
+  "text": "Intersection File - City of Toronto fell behind its daily schedule"
+ },
+ {
   "date": "2026-12-18",
   "name": "toronto-employment-survey-summary-tables",
   "title": "Toronto Employment Survey Summary Tables",
