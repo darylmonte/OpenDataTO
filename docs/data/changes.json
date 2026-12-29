@@ -1,5 +1,13 @@
 [
  {
+  "date": "2026-12-29",
+  "name": "building-permits-solar-hot-water-heaters",
+  "title": "Building Permits - Solar Hot Water Heaters",
+  "url": "https://open.toronto.ca/dataset/building-permits-solar-hot-water-heaters/",
+  "kind": "back_on_schedule",
+  "text": "Building Permits - Solar Hot Water Heaters is back on its weekly schedule"
+ },
+ {
   "date": "2026-12-26",
   "name": "intersection-file-city-of-toronto",
   "title": "Intersection File - City of Toronto",
