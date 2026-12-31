@@ -1,5 +1,13 @@
 [
  {
+  "date": "2026-12-31",
+  "name": "red-light-cameras",
+  "title": "Red Light Cameras",
+  "url": "https://open.toronto.ca/dataset/red-light-cameras/",
+  "kind": "fell_behind",
+  "text": "Red Light Cameras fell behind its daily schedule"
+ },
+ {
   "date": "2026-12-29",
   "name": "building-permits-solar-hot-water-heaters",
   "title": "Building Permits - Solar Hot Water Heaters",
