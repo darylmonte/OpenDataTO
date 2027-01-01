@@ -1,5 +1,21 @@
 [
  {
+  "date": "2027-01-01",
+  "name": "parks-drinking-fountains",
+  "title": "Parks Drinking Water Sources",
+  "url": "https://open.toronto.ca/dataset/parks-drinking-fountains/",
+  "kind": "fell_behind",
+  "text": "Parks Drinking Water Sources fell behind its daily schedule"
+ },
+ {
+  "date": "2027-01-01",
+  "name": "toronto-signature-sites",
+  "title": "Toronto Signature Sites",
+  "url": "https://open.toronto.ca/dataset/toronto-signature-sites/",
+  "kind": "back_on_schedule",
+  "text": "Toronto Signature Sites is back on its monthly schedule"
+ },
+ {
   "date": "2026-12-31",
   "name": "red-light-cameras",
   "title": "Red Light Cameras",
